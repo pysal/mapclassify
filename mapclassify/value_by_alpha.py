@@ -9,7 +9,6 @@ for vba_choropleth
 """
 
 import collections.abc
-from importlib.metadata import PackageNotFoundError, version
 
 import numpy as np
 
@@ -26,14 +25,6 @@ except (ImportError, ModuleNotFoundError):
     MPL_AVAILABLE = False
 
 MPL_NOT_AVAILABLE = ImportError("you must have matplotlib")
-
-try:
-    # ``add_labels`` keyword in ``GeoDataFrame.plot()`` -- see gh#305
-    from packaging.version import Version
-
-    GPD_GE_120 = Version(version("geopandas")) >= Version("1.2.0")
-except (ImportError, PackageNotFoundError):  # pragma: no cover
-    GPD_GE_120 = False
 
 
 __author__ = "Stefanie Lumnitz <stefanie.lumitz@gmail.com>"
@@ -60,7 +51,7 @@ def vba_choropleth(
     legend=False,
     legend_kwargs=None,
     min_alpha=0.2,
-    axis_labels=False,
+    **kwargs,
 ):
     """Generate Value by Alpha Choropleth plots.
 
@@ -101,10 +92,10 @@ def vba_choropleth(
         Keyword arguments for the legend.
     min_alpha : float = 0.2
         Minimum alpha threshold to prevent fully transparent masking.
-    axis_labels : bool = False
-        Add CRS unit axis labels to the returned ``ax``. The default (``False``)
-        retains the unlabeled behavior of ``mapclassify``. Only has an effect when
-        ``geopandas>=1.2.0`` is installed.
+    **kwargs
+        Additional keyword arguments passed to :meth:`geopandas.GeoDataFrame.plot`
+        (e.g. ``add_labels`` or ``tiles`` with ``geopandas>=1.2``). ``color`` and
+        ``ax`` are set by ``vba_choropleth`` and cannot be passed here.
 
     Returns
     -------
@@ -218,8 +209,7 @@ def vba_choropleth(
         revert_alpha=revert_alpha,
         min_alpha=min_alpha,
     )
-    plot_kws = {"add_labels": axis_labels} if GPD_GE_120 else {}
-    gdf.plot(color=rgba, ax=ax, **plot_kws)
+    gdf.plot(color=rgba, ax=ax, **kwargs)
 
     if legend:
         left, bottom, width, height = [0, 0.5, 0.2, 0.2]
