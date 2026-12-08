@@ -350,6 +350,21 @@ class TestNaturalBreaks:
             assert nb.k == 5
             assert len(nb.counts) == 5
 
+    def test_NaturalBreaks_seed(self):
+        v = numpy.random.default_rng(0).lognormal(size=500)
+        first = NaturalBreaks(v, 7, seed=42)
+        for _ in range(5):
+            again = NaturalBreaks(v, 7, seed=42)
+            numpy.testing.assert_array_equal(first.bins, again.bins)
+        assert first.seed == 42
+
+    def test_NaturalBreaks_update_keeps_seed(self):
+        v = numpy.random.default_rng(0).lognormal(size=500)
+        nb = NaturalBreaks(v, 7, seed=42)
+        new = nb.update(k=6)
+        assert new.seed == 42
+        numpy.testing.assert_array_equal(new.bins, NaturalBreaks(v, 6, seed=42).bins)
+
 
 class TestHeadTailBreaks:
     def setup_method(self):
