@@ -49,23 +49,20 @@ class TestValueByAlphaChoropleth:
 
     def test_classify_preserves_shared_options(self):
         options = {"classifier": "quantiles", "k": 2}
-        figure, axes = plt.subplots(1, 2)
-        try:
-            for ax in axes:
-                vba_choropleth(
-                    self.x,
-                    self.y,
-                    self.gdf,
-                    x_classification_kwds=options,
-                    y_classification_kwds=options,
-                    ax=ax,
-                )
+        _, axes = plt.subplots(1, 2)
+        for ax in axes:
+            vba_choropleth(
+                self.x,
+                self.y,
+                self.gdf,
+                x_classification_kwds=options,
+                y_classification_kwds=options,
+                ax=ax,
+            )
 
-            assert options == {"classifier": "quantiles", "k": 2}
-            first, second = (ax.collections[0].get_facecolors() for ax in axes)
-            assert first.tolist() == second.tolist()
-        finally:
-            plt.close(figure)
+        assert options == {"classifier": "quantiles", "k": 2}
+        first, second = (ax.collections[0].get_facecolors() for ax in axes)
+        assert first.tolist() == second.tolist()
 
     @image_comparison(["divergent_revert_alpha_min_alpha"], **pytest.image_comp_kws)
     def test_divergent_revert_alpha_min_alpha(self):
