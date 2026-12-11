@@ -186,11 +186,13 @@ def vba_choropleth(
         fig = ax.get_figure()
 
     if x_classification_kwds is not None:
+        x_classification_kwds = x_classification_kwds.copy()
         classifier = x_classification_kwds.pop("classifier")
         x_bins = classify(x, classifier, **x_classification_kwds)
         x = x_bins.yb
 
     if y_classification_kwds is not None:
+        y_classification_kwds = y_classification_kwds.copy()
         classifier = y_classification_kwds.pop("classifier")
         # TODO: use the pct keyword here
         y_bins = classify(y, classifier, **y_classification_kwds)
