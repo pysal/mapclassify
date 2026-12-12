@@ -1357,6 +1357,23 @@ class HeadTailBreaks(MapClassifier):
         self.bins = np.array(bins)
         self.k = len(self.bins)
 
+    def update(self, y=None, inplace=False):
+        """Add observations and recompute the breaks and number of classes.
+
+        Parameters
+        ----------
+        y : array_like or None, optional
+            Additional observations to classify.
+        inplace : bool, optional
+            Whether to update this instance in place. If false, return a copy.
+        """
+        if inplace:
+            self._update(y)
+        else:
+            new = copy.deepcopy(self)
+            new._update(y)
+            return new
+
 
 class EqualInterval(MapClassifier):
     """

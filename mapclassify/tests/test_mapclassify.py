@@ -367,6 +367,23 @@ class TestHeadTailBreaks:
             htb.counts, numpy.array([975, 21, 2, 1])
         )
 
+    def test_update(self):
+        original = HeadTailBreaks([1, 2, 3, 4])
+        updated = original.update([50])
+        expected = HeadTailBreaks([50, 1, 2, 3, 4])
+        assert updated.k == expected.k != original.k
+        numpy.testing.assert_array_equal(updated.bins, expected.bins)
+        numpy.testing.assert_array_equal(updated.yb, expected.yb)
+        numpy.testing.assert_array_equal(original.y, [1, 2, 3, 4])
+
+    def test_rolling(self):
+        classify = HeadTailBreaks.make(rolling=True, return_bins=True)
+        classify([1, 2, 3, 4])
+        labels, bins = classify([5, 50])
+        expected = HeadTailBreaks([5, 50, 1, 2, 3, 4])
+        numpy.testing.assert_array_equal(bins, expected.bins)
+        numpy.testing.assert_array_equal(labels, expected.yb[:2])
+
     def test_HeadTailBreaks_doublemax(self):
         v = numpy.append(self.v, self.v.max())
         htb = HeadTailBreaks(v)
