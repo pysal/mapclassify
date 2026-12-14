@@ -734,6 +734,21 @@ class TestKClassifiers:
         assert ks.best.gadf == 0.84810327199081048
         assert ks.best.k == 4
 
+    def test_prefers_fewer_classes_above_threshold(self):
+        numpy.random.seed(100)
+        ks = KClassifiers([0, 2, 5, 12, 13, 15, 16])
+        assert ks.results["FisherJenks"][0] == 4
+        assert ks.best.k == 3
+        assert ks.best.gadf > 0.8
+
+    def test_prefers_higher_gadf_for_equal_class_counts(self):
+        numpy.random.seed(100)
+        ks = KClassifiers([1, 7, 18, 20, 23, 29, 33, 36])
+        fisher, maximum = ks.results["FisherJenks"], ks.results["MaximumBreaks"]
+        assert maximum[0] == fisher[0]
+        assert maximum[2] > fisher[2]
+        assert ks.best is maximum[1]
+
 
 class TestPooled:
     def setup_method(self):
