@@ -2716,10 +2716,10 @@ class MaxP(MapClassifier):
     >>> cal = mapclassify.load_example()
     >>> mp = mapclassify.MaxP(cal)
     >>> mp.bins
-    array([3.16000e+00, 1.26300e+01, 1.67000e+01, 2.04700e+01, 4.11145e+03])
+    array([   4.51,   24.32,  192.05,  722.85, 4111.45])
 
     >>> mp.counts.tolist()
-    [18, 16, 3, 1, 20]
+    [22, 17, 13, 5, 1]
     """
 
     def __init__(self, y, k=K, initial=1000, seed1=0, seed2=1):
@@ -2743,16 +2743,18 @@ class MaxP(MapClassifier):
             x = x.reshape((x.size, 1))
         n, tmp = x.shape
         x.sort(axis=0)
+        # classes are lists of positions in the sorted values
+        self._sorted_y = x[:, 0]
         # find best of initial solutions
         solution = 0
         best_tss = x.var() * x.shape[0]
         tss_all = np.zeros((self.initial, 1))
+        np.random.seed(self.seed1)
         while solution < self.initial:
             remaining = list(range(n))
             seeds = [
                 np.nonzero(di == min(di))[0][0] for di in [np.abs(x - qi) for qi in q]
             ]
-            np.random.seed(self.seed1)
             rseeds = np.random.permutation(list(range(k))).tolist()
             [remaining.remove(seed) for seed in seeds]
             self.classes = classes = []
@@ -2780,7 +2782,7 @@ class MaxP(MapClassifier):
                         classes[seed_id] = current
                     else:
                         growing = False
-            tss = _fit(self.y, classes)
+            tss = _fit(self._sorted_y, classes)
             tss_all[solution] = tss
             if tss < best_tss:
                 best_solution = classes
@@ -2832,13 +2834,11 @@ class MaxP(MapClassifier):
                 total_moves += n_moves
             if not total_moves:
                 swapping = False
-        xs = self.y.copy()
-        xs.sort()
-        self.bins = np.array([xs[cl][-1] for cl in classes])
+        self.bins = np.array([self._sorted_y[cl][-1] for cl in classes])
 
     def _ss(self, class_def):
         """Calculates sum of squares for a class."""
-        yc = self.y[class_def]
+        yc = self._sorted_y[class_def]
         css = yc - yc.mean()
         css *= css
         return sum(css)
