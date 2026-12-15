@@ -3010,15 +3010,13 @@ class KClassifiers:
     def __init__(self, y, pct=0.8):
         results = {}
         best = gadf(y, "FisherJenks", maxk=len(y) - 1, pct=pct)
-        pct0 = best[0]
-        k0 = best[-1]
+        k0, _, pct0 = best
         keys = list(kmethods.keys())
         keys.remove("FisherJenks")
         results["FisherJenks"] = best
         for method in keys:
             results[method] = gadf(y, method, maxk=len(y) - 1, pct=pct)
-            k1 = results[method][0]
-            pct1 = results[method][-1]
+            k1, _, pct1 = results[method]
             if (k1 < k0) or (k1 == k0 and pct0 < pct1):
                 best = results[method]
                 k0 = k1
