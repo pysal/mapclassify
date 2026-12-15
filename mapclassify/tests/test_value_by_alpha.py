@@ -4,8 +4,12 @@ import matplotlib
 import matplotlib.pyplot as plt
 import pytest
 from matplotlib.testing.decorators import image_comparison
+from packaging.version import Version
 
 from mapclassify import shift_colormap, truncate_colormap, vba_choropleth
+
+# ``add_labels`` in ``GeoDataFrame.plot()`` -- see gh#305
+GPD_GE_120 = Version(geopandas.__version__) >= Version("1.2.0")
 
 
 class TestValueByAlphaChoropleth:
@@ -138,3 +142,31 @@ class TestValueByAlphaChoropleth:
 
         assert isinstance(fig, matplotlib.figure.Figure)
         assert isinstance(ax, matplotlib.axes.Axes)
+
+    @pytest.mark.skipif(not GPD_GE_120, reason="See GH#305")
+    @image_comparison(["crs_labels"], **pytest.image_comp_kws)
+    def test_crs_labels(self):
+        # labels follow geopandas' default (``add_labels=None``)
+        fig, ax = vba_choropleth(self.x, self.y, self.gdf)
+
+        assert isinstance(fig, matplotlib.figure.Figure)
+        assert isinstance(ax, matplotlib.axes.Axes)
+        assert ax.get_xlabel() and ax.get_ylabel()
+
+    @pytest.mark.skipif(not GPD_GE_120, reason="See GH#305")
+    def test_add_labels_false(self):
+        _, ax = vba_choropleth(self.x, self.y, self.gdf, add_labels=False)
+
+        assert ax.get_xlabel() == ""
+        assert ax.get_ylabel() == ""
+
+    def test_kwargs_passed_to_plot(self):
+        _, ax = vba_choropleth(self.x, self.y, self.gdf, edgecolor="red", linewidth=2.5)
+
+        collection = ax.collections[0]
+        assert matplotlib.colors.same_color(collection.get_edgecolor()[0], "red")
+        assert collection.get_linewidth()[0] == 2.5
+
+    def test_kwargs_color_conflict(self):
+        with pytest.raises(TypeError, match="color"):
+            vba_choropleth(self.x, self.y, self.gdf, color="red")

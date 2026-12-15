@@ -51,6 +51,7 @@ def vba_choropleth(
     legend=False,
     legend_kwargs=None,
     min_alpha=0.2,
+    **kwargs,
 ):
     """Generate Value by Alpha Choropleth plots.
 
@@ -91,13 +92,17 @@ def vba_choropleth(
         Keyword arguments for the legend.
     min_alpha : float = 0.2
         Minimum alpha threshold to prevent fully transparent masking.
+    **kwargs
+        Additional keyword arguments passed to :meth:`geopandas.GeoDataFrame.plot`
+        (e.g. ``add_labels`` or ``tiles`` with ``geopandas>=1.2``). ``color`` and
+        ``ax`` are set by ``vba_choropleth`` and cannot be passed here.
 
     Returns
     -------
     fig : matplotlip Figure instance
-        Figure of Value by Alpha choropleth
+        Figure of Value by Alpha choropleth.
     ax : matplotlib Axes instance
-        Axes in which the figure is plotted
+        Axes in which the figure is plotted.
 
     Examples
     --------
@@ -204,7 +209,7 @@ def vba_choropleth(
         revert_alpha=revert_alpha,
         min_alpha=min_alpha,
     )
-    gdf.plot(color=rgba, ax=ax)
+    gdf.plot(color=rgba, ax=ax, **kwargs)
 
     if legend:
         left, bottom, width, height = [0, 0.5, 0.2, 0.2]
