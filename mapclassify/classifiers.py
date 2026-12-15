@@ -510,7 +510,7 @@ def load_example():
     return calemp.load()
 
 
-def _kmeans(y, k=5, n_init=10):
+def _kmeans(y, k=5, n_init=10, seed=None):
     """
     Helper function to do k-means in one dimension.
 
@@ -523,12 +523,17 @@ def _kmeans(y, k=5, n_init=10):
         Number of classes to form.
     n_init : int, (default 10)
         Number of initial  solutions. Best of initial results is returned.
+    seed : int, numpy.random.RandomState or None, (default None)
+        Passed to ``sklearn.cluster.KMeans`` as ``random_state``. Set it to
+        get the same result every time.
 
     """
 
     y = y * 1.0  # sklearn.cluster.KMeans needs float or double dtype
     y = y.reshape((-1, 1))
-    result = KMeans(n_clusters=k, init="k-means++", n_init=n_init).fit(y)
+    result = KMeans(
+        n_clusters=k, init="k-means++", n_init=n_init, random_state=seed
+    ).fit(y)
     class_ids = result.labels_
     centroids = result.cluster_centers_
     binning = []
@@ -548,7 +553,7 @@ def _kmeans(y, k=5, n_init=10):
     return class_ids, cuts, diffs.sum(), centroids
 
 
-def natural_breaks(values, k=5, init=10):
+def natural_breaks(values, k=5, init=10, seed=None):
     """
     Natural breaks helper function. Jenks natural breaks is k-means in one dimension.
 
@@ -562,6 +567,9 @@ def natural_breaks(values, k=5, init=10):
     init: int, (default 10)
         Number of different solutions to obtain using different centroids.
         Best solution is returned.
+    seed : int, numpy.random.RandomState or None, (default None)
+        Seed for the k-means initialisation. Set it to get the same breaks
+        every time.
 
     """
     values = np.array(values)
@@ -575,7 +583,7 @@ def natural_breaks(values, k=5, init=10):
             stacklevel=2,
         )
         k = uvk
-    kres = _kmeans(values, k, n_init=init)
+    kres = _kmeans(values, k, n_init=init, seed=seed)
     sids = kres[-1]  # centroids
     fit = kres[-2]
     class_ids = kres[0]
@@ -1953,6 +1961,10 @@ class NaturalBreaks(MapClassifier):
     initial : int (default 10)
         The number of initial solutions generated with different centroids.
         The best of initial results are returned.
+    seed : int, numpy.random.RandomState or None (default None)
+        Seed for the k-means initialisation. With the default ``None`` the
+        breaks can differ from run to run; set it to get the same breaks
+        every time.
 
     Attributes
     ----------
@@ -1984,9 +1996,10 @@ class NaturalBreaks(MapClassifier):
     array([  75.29,  192.05,  370.5 ,  722.85, 4111.45])
     """
 
-    def __init__(self, y, k=K, initial=10):
+    def __init__(self, y, k=K, initial=10, seed=None):
         self.k = k
         self.init = initial
+        self.seed = seed
         MapClassifier.__init__(self, y)
         self.name = "NaturalBreaks"
 
@@ -2010,7 +2023,7 @@ class NaturalBreaks(MapClassifier):
             self.bins = uv
             self.k = k
         else:
-            res0 = natural_breaks(x, k, init=self.init)
+            res0 = natural_breaks(x, k, init=self.init, seed=self.seed)
             self.bins = np.array(res0[-1])
             self.k = len(self.bins)
 
@@ -2029,6 +2042,7 @@ class NaturalBreaks(MapClassifier):
            Additional keyword arguments passed to the class constructor.
         """
         kwargs.update({"k": kwargs.pop("k", self.k)})
+        kwargs.update({"seed": kwargs.pop("seed", self.seed)})
         if inplace:
             self._update(y, **kwargs)
         else:
