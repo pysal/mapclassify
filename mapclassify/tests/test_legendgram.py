@@ -9,7 +9,7 @@ from libpysal import examples
 from matplotlib.testing.decorators import image_comparison
 from packaging.version import Version
 
-from mapclassify import EqualInterval, Quantiles
+from mapclassify import BoxPlot, EqualInterval, Quantiles, UserDefined
 from mapclassify.legendgram import _legendgram
 
 GPD_113_dev = Version(gpd.__version__).is_devrelease and Version(
@@ -85,6 +85,65 @@ class TestLegendgram:
         plt.close()
 
         assert is_frame_on
+
+    def test_legendgram_custom_breaks_beyond_data_range(self):
+        """Test legendgram with UserDefined breaks extending past data min/max."""
+        rng = np.random.default_rng(42)
+        data = (rng.gamma(5, 5, 300) / 100) - 0.12
+        breaks = np.arange(-0.9, 0.9, 0.06)
+        scheme = UserDefined(data, bins=breaks)
+        cmap = matplotlib.colormaps["bwr"]
+
+        _, ax = plt.subplots(figsize=(8, 6))
+        histax = scheme.plot_legendgram(
+            ax=ax, cmap=cmap, bins=50, clip=(-0.9, 0.9), vlines=True
+        )
+        xlim = histax.get_xlim()
+        patches = histax.patches
+        colors = [cmap(i) for i in np.linspace(0, 1, len(scheme.bins))]
+        bin_edges = np.array(
+            [p.get_x() for p in patches]
+            + [patches[-1].get_x() + patches[-1].get_width()]
+        )
+        bucket_breaks = [0] + [
+            min(np.searchsorted(bin_edges, i), len(patches)) for i in scheme.bins
+        ]
+        for c in range(len(scheme.bins)):
+            for b in range(bucket_breaks[c], bucket_breaks[c + 1]):
+                np.testing.assert_allclose(patches[b].get_facecolor(), colors[c])
+        plt.close()
+
+        assert isinstance(histax, matplotlib.axes.Axes)
+        assert xlim == (-0.9, 0.9)
+
+    def test_legendgram_all_breaks_above_data(self):
+        """Test legendgram when all custom breaks exceed max(y)."""
+        scheme = UserDefined(self.data, bins=[10.0, 20.0])
+        cmap = matplotlib.colormaps["viridis"]
+
+        _, ax = plt.subplots(figsize=(8, 6))
+        histax = scheme.plot_legendgram(ax=ax, cmap=cmap, bins=20)
+        expected_color = cmap(0.0)
+        for patch in histax.patches:
+            np.testing.assert_allclose(patch.get_facecolor(), expected_color)
+        plt.close()
+
+    def test_legendgram_boxplot_and_restricted_hist_range(self):
+        """Test legendgram when classifier bins exceed histogram upper edge."""
+        boxplot = BoxPlot(self.data)
+        assert boxplot.bins[-1] > self.data.max()
+
+        _, ax = plt.subplots(figsize=(8, 6))
+        histax = boxplot.plot_legendgram(ax=ax, cmap="viridis")
+        plt.close()
+        assert isinstance(histax, matplotlib.axes.Axes)
+
+        _, ax = plt.subplots(figsize=(8, 6))
+        histax = self.classifier.plot_legendgram(
+            ax=ax, cmap="viridis", range=(-1.0, 1.0)
+        )
+        plt.close()
+        assert isinstance(histax, matplotlib.axes.Axes)
 
     ################################################################################
     #

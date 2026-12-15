@@ -90,7 +90,8 @@ def _legendgram(
 
     colors = [cmap(i) for i in np.linspace(0, 1, k)]
 
-    bucket_breaks = [0] + [np.searchsorted(bins, i) for i in breaks]
+    n_patches = len(patches)
+    bucket_breaks = [0] + [min(np.searchsorted(bins, i), n_patches) for i in breaks]
     for c in range(k):
         for b in range(bucket_breaks[c], bucket_breaks[c + 1]):
             patches[b].set_facecolor(colors[c])
