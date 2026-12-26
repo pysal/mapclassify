@@ -1829,6 +1829,7 @@ class StdMean(MapClassifier):
             Additional parameters passed to the class constructor.
         """
         kwargs.update({"multiples": kwargs.pop("multiples", self.multiples)})
+        kwargs.update({"anchor": kwargs.pop("anchor", self.anchor)})
         if inplace:
             self._update(y, **kwargs)
         else:
@@ -2029,6 +2030,7 @@ class NaturalBreaks(MapClassifier):
            Additional keyword arguments passed to the class constructor.
         """
         kwargs.update({"k": kwargs.pop("k", self.k)})
+        kwargs.update({"initial": kwargs.pop("initial", self.init)})
         if inplace:
             self._update(y, **kwargs)
         else:
@@ -2594,7 +2596,7 @@ class UserDefined(MapClassifier):
     def _set_bins(self):
         pass
 
-    def _update(self, y=None, bins=None):
+    def _update(self, y=None, bins=None, lowest=None):
         if y is not None:
             if hasattr(y, "values"):
                 y = y.values
@@ -2603,7 +2605,7 @@ class UserDefined(MapClassifier):
             y = self.y
         if bins is None:
             bins = self.bins
-        self.__init__(y, bins)
+        self.__init__(y, bins, lowest)
 
     def update(self, y=None, inplace=False, **kwargs):
         """
@@ -2620,6 +2622,7 @@ class UserDefined(MapClassifier):
             Additional keyword arguments passed to the class constructor.
         """
         bins = kwargs.pop("bins", self.bins)
+        kwargs.update({"lowest": kwargs.pop("lowest", self.lowest)})
         if inplace:
             self._update(y=y, bins=bins, **kwargs)
         else:
@@ -2835,6 +2838,24 @@ class MaxP(MapClassifier):
         xs = self.y.copy()
         xs.sort()
         self.bins = np.array([xs[cl][-1] for cl in classes])
+
+    def update(self, y=None, inplace=False, **kwargs):
+        """
+        Add data or change classification parameters.
+
+        Parameters
+        ----------
+        y : array_like or None, optional
+            Data to classify, by default None.
+        inplace : bool, optional
+            Whether to update this instance in place. If false, return a copy.
+            By default False.
+        **kwargs : dict
+            Additional keyword arguments passed to the class constructor.
+        """
+        for option in ("initial", "seed1", "seed2"):
+            kwargs.setdefault(option, getattr(self, option))
+        return MapClassifier.update(self, y, inplace, **kwargs)
 
     def _ss(self, class_def):
         """Calculates sum of squares for a class."""

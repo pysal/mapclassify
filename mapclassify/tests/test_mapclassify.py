@@ -809,3 +809,22 @@ class TestPlots:
         )
         ax.set(xlabel=None, ylabel=None)
         return ax.get_figure()
+
+
+def test_update_keeps_options():
+    y = numpy.random.default_rng(0).normal(size=100)
+    more = numpy.random.default_rng(1).normal(scale=4, size=50)
+
+    std = StdMean(y, anchor=True).update(more)
+    expected = StdMean(numpy.append(more, y), anchor=True)
+    numpy.testing.assert_allclose(std.bins, expected.bins)
+
+    assert NaturalBreaks(y, initial=3).update(more).init == 3
+    assert UserDefined(y, [0, 1, 20], lowest=-20).update(more).lowest == -20
+
+    maxp = MaxP(y, initial=5, seed1=2, seed2=3).update(more, k=4)
+    assert (maxp.k, maxp.initial, maxp.seed1, maxp.seed2) == (4, 5, 2, 3)
+
+    # an option can still be changed, also in place
+    maxp.update(initial=6, inplace=True)
+    assert (maxp.initial, maxp.seed1) == (6, 2)
