@@ -616,18 +616,19 @@ class TestJenksCaspallForced:
         numpy.testing.assert_array_almost_equal(
             jcf.bins,
             numpy.array(
-                [
-                    1.34000000e00,
-                    5.90000000e00,
-                    1.67000000e01,
-                    5.06500000e01,
-                    4.11145000e03,
-                ]
+                [29.82, 110.74, 370.5, 722.85, 4111.45],
             ),
         )
         numpy.testing.assert_array_almost_equal(
-            jcf.counts, numpy.array([12, 12, 13, 9, 12])
+            jcf.counts, numpy.array([41, 9, 6, 1, 1])
         )
+
+        # the order of the values doesn't matter
+        in_order = JenksCaspallForced(numpy.sort(self.V), k=5)
+        numpy.testing.assert_array_equal(jcf.bins, in_order.bins)
+
+        # the forced moves lower the total sum of squares
+        assert jcf.tss < Quantiles(self.V, k=5).tss
 
         with pytest.raises(
             ValueError, match="Not enough unique values in array to form 5 classes."

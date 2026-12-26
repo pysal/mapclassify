@@ -2408,20 +2408,20 @@ class JenksCaspallForced(MapClassifier):
     5
 
     >>> jcf.bins
-    array([1.34000e+00, 5.90000e+00, 1.67000e+01, 5.06500e+01, 4.11145e+03])
+    array([  29.82,  110.74,  370.5 ,  722.85, 4111.45])
 
     >>> jcf.counts.tolist()
-    [12, 12, 13, 9, 12]
+    [41, 9, 6, 1, 1]
 
     >>> jcf4 = mapclassify.JenksCaspallForced(cal, k=4)
     >>> jcf4.k
     4
 
     >>> jcf4.bins
-    array([2.51000e+00, 8.70000e+00, 3.66800e+01, 4.11145e+03])
+    array([ 110.74,  370.5 ,  722.85, 4111.45])
 
     >>> jcf4.counts.tolist()
-    [15, 14, 14, 15]
+    [50, 6, 1, 1]
     """
 
     def __init__(self, y, k=K):
@@ -2435,7 +2435,8 @@ class JenksCaspallForced(MapClassifier):
         self.name = "JenksCaspallForced"
 
     def _set_bins(self):
-        x = self.y.copy()
+        # the moves below use positions, so they need the values in order
+        x = np.sort(self.y)
         k = self.k
         q = quantile(x, k)
         solving = True
