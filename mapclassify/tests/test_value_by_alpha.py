@@ -2,11 +2,13 @@ import geopandas
 import libpysal
 import matplotlib
 import matplotlib.pyplot as plt
+import numpy as np
 import pytest
 from matplotlib.testing.decorators import image_comparison
 from packaging.version import Version
 
 from mapclassify import shift_colormap, truncate_colormap, vba_choropleth
+from mapclassify.value_by_alpha import _value_by_alpha_cmap
 
 # ``add_labels`` in ``GeoDataFrame.plot()`` -- see gh#305
 GPD_GE_120 = Version(geopandas.__version__) >= Version("1.2.0")
@@ -17,6 +19,16 @@ class TestValueByAlphaChoropleth:
         self.gdf = geopandas.read_file(libpysal.examples.get_path("columbus.shp"))
         self.x = "HOVAL"
         self.y = "CRIME"
+
+    def test_constant_color(self):
+        rgba, cmap = _value_by_alpha_cmap(np.ones(2), np.array([2, 4]))
+        np.testing.assert_allclose(rgba[:, :3], cmap([0.0, 0.0])[:, :3])
+        np.testing.assert_allclose(rgba[:, 3], [0.2, 1.0])
+
+    def test_constant_alpha(self):
+        rgba, cmap = _value_by_alpha_cmap(np.array([2, 4]), np.ones(2), min_alpha=0.3)
+        np.testing.assert_allclose(rgba[:, :3], cmap([0.0, 1.0])[:, :3])
+        np.testing.assert_allclose(rgba[:, 3], 0.3)
 
     @image_comparison(["no_classify_default"], **pytest.image_comp_kws)
     def test_no_classify_default(self):

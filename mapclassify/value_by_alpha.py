@@ -270,9 +270,9 @@ def _value_by_alpha_cmap(
     elif isinstance(cmap, collections.abc.Sequence):
         cmap = colors.LinearSegmentedColormap.from_list("newmap", cmap)
 
-    # normalize rgb (x) and alpha (y)
-    x_norm = (x - x.min()) / (x.max() - x.min())
-    y_norm = min_alpha + ((y - y.min()) / (y.max() - y.min()) * (1 - min_alpha))
+    # Normalize each channel separately. A constant channel maps to zero.
+    x_norm = colors.Normalize()(x)
+    y_norm = min_alpha + colors.Normalize()(y) * (1 - min_alpha)
 
     rgba = cmap(x_norm)
     if revert_alpha:
