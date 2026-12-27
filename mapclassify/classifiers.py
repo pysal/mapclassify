@@ -1547,6 +1547,7 @@ class PrettyBreaks(MapClassifier):
     def _set_bins(self):
         bins = _pretty(self.y, self.k)
         self.bins = bins[1:]
+        self.k = len(self.bins)
 
 
 class BoxPlot(MapClassifier):

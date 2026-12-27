@@ -394,6 +394,16 @@ class TestPrettyBreaks:
         numpy.testing.assert_array_equal(res.counts, [57, 0, 0, 0, 1])
         numpy.testing.assert_array_equal(res.bins, list(range(1000, 6000, 1000)))
 
+    def test_pretty_k(self):
+        # rounding the breaks gives 5 classes instead of the requested 4
+        y = numpy.array([-15.1, -3.2, 4.2, -5.9, 0.1, -4.3])
+        res = PrettyBreaks(y, k=4)
+        numpy.testing.assert_array_equal(res.bins, [-15, -10, -5, 0, 5])
+        assert res.k == len(res.bins) == len(res.classes)
+        assert sum(len(c) for c in res.classes) == len(y)
+        numpy.testing.assert_allclose(res.get_adcm(), 5.2)
+        numpy.testing.assert_allclose(res.get_tss(), 9.01)
+
 
 class TestMapClassifier:
     def test_Map_Classifier(self):
