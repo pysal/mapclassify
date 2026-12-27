@@ -404,6 +404,16 @@ class TestPrettyBreaks:
         numpy.testing.assert_allclose(res.get_adcm(), 5.2)
         numpy.testing.assert_allclose(res.get_tss(), 9.01)
 
+    def test_pretty_update_keeps_requested_k(self):
+        y = numpy.array([-9.2, -4.6, 2.2, 7.8, 14.9, 15.1])
+        res = PrettyBreaks(y, k=3)
+        assert res.k == 2
+        numpy.testing.assert_array_equal(res.update().bins, res.bins)
+        assert res.update(k=6).k == PrettyBreaks(y, k=6).k
+        res.update(y=[1.0], inplace=True)
+        expected = PrettyBreaks(numpy.append(y, 1.0), k=3)
+        numpy.testing.assert_array_equal(res.bins, expected.bins)
+
 
 class TestMapClassifier:
     def test_Map_Classifier(self):
