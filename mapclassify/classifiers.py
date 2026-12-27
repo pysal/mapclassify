@@ -1541,12 +1541,31 @@ class PrettyBreaks(MapClassifier):
         minimum of the data.
         """
         self.k = k
+        self._requested_k = k
         MapClassifier.__init__(self, y)
         self.name = "Pretty"
 
     def _set_bins(self):
         bins = _pretty(self.y, self.k)
         self.bins = bins[1:]
+        self.k = len(self.bins)
+
+    def update(self, y=None, inplace=False, **kwargs):
+        """Add data or change classification parameters.
+
+        Parameters
+        ----------
+        y : array_like or None, optional
+            Data to classify, by default None.
+        inplace : bool, optional
+            Whether to update this instance in place. If false, return a copy.
+            By default False.
+        **kwargs : dict
+            Additional parameters passed to the class constructor.
+        """
+        # ``k`` can differ from the requested number of classes
+        kwargs.setdefault("k", self._requested_k)
+        return MapClassifier.update(self, y, inplace, **kwargs)
 
 
 class BoxPlot(MapClassifier):
