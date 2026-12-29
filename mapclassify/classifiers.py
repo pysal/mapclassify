@@ -1101,7 +1101,10 @@ class MapClassifier:
             cmap=cmap,
             edgecolor=border_color,
             linewidth=border_width,
-            scheme=self.name,
+            # plot with the bins of this classifier, rather than having
+            # geopandas classify the values again with default settings
+            scheme="UserDefined",
+            classification_kwds={"bins": self.bins},
             legend=legend,
             legend_kwds=legend_kwds,
         )
@@ -1349,6 +1352,27 @@ class HeadTailBreaks(MapClassifier):
     def __init__(self, y):
         MapClassifier.__init__(self, y)
         self.name = "HeadTailBreaks"
+
+    def update(self, y=None, inplace=False, **kwargs):
+        """Add data.
+
+        Parameters
+        ----------
+        y : array_like or None, optional
+             Data to classify, by default None.
+        inplace : bool, optional
+             Whether to update this instance in place. If false, return a copy.
+             By default False.
+        **kwargs : dict
+             Additional keyword arguments passed to the class constructor.
+        """
+        # unlike the base class, do not pass `k`: it follows from the data
+        if inplace:
+            self._update(y, **kwargs)
+        else:
+            new = copy.deepcopy(self)
+            new._update(y, **kwargs)
+            return new
 
     def _set_bins(self):
         x = self.y.copy()
@@ -2594,7 +2618,7 @@ class UserDefined(MapClassifier):
     def _set_bins(self):
         pass
 
-    def _update(self, y=None, bins=None):
+    def _update(self, y=None, bins=None, lowest=None):
         if y is not None:
             if hasattr(y, "values"):
                 y = y.values
@@ -2603,7 +2627,9 @@ class UserDefined(MapClassifier):
             y = self.y
         if bins is None:
             bins = self.bins
-        self.__init__(y, bins)
+        if lowest is None:
+            lowest = self.lowest
+        self.__init__(y, bins, lowest=lowest)
 
     def update(self, y=None, inplace=False, **kwargs):
         """
