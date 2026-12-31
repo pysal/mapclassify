@@ -586,6 +586,21 @@ class TestJenksCaspall:
             ),
         )
 
+    def test_JenksCaspall_fewer_values_than_k(self):
+        # Fewer values than classes used to hang forever: some classes
+        # stayed empty, their median was NaN, and the assignment loop
+        # never converged.
+        with pytest.raises(
+            ValueError, match=r"Fewer values \(4\) than specified classes \(5\)"
+        ):
+            JenksCaspall(numpy.array([1.0, 2.0, 3.0, 4.0]))
+        with pytest.raises(
+            ValueError, match=r"Fewer values \(2\) than specified classes \(5\)"
+        ):
+            JenksCaspall(numpy.array([1.0, 2.0]), k=5)
+        jc = JenksCaspall(numpy.array([1.0, 2.0]), k=2)
+        numpy.testing.assert_array_almost_equal(jc.bins, numpy.array([1.0, 2.0]))
+
 
 class TestJenksCaspallSampled:
     def setup_method(self):
@@ -604,6 +619,15 @@ class TestJenksCaspallSampled:
             jcs.bins,
             numpy.array([0.20856569, 0.41513931, 0.62457691, 0.82561423, 0.99997979]),
         )
+
+    def test_JenksCaspallSampled_sample_smaller_than_k(self):
+        # A 10% sample of 30 values is 3 values, fewer than k=5 classes;
+        # this used to hang in the same loop as JenksCaspall.
+        with pytest.raises(
+            ValueError,
+            match=r"Sample of 3 values is smaller than specified classes \(5\)",
+        ):
+            JenksCaspallSampled(numpy.arange(30.0))
 
 
 class TestJenksCaspallForced:

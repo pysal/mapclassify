@@ -2224,6 +2224,9 @@ class JenksCaspall(MapClassifier):
     """
 
     def __init__(self, y, k=K):
+        n = np.asarray(y).size
+        if n < k:
+            raise ValueError(f"Fewer values ({n}) than specified classes ({k}).")
         self.k = k
         MapClassifier.__init__(self, y)
         self.name = "JenksCaspall"
@@ -2331,6 +2334,11 @@ class JenksCaspallSampled(MapClassifier):
         n = y.size
         if pct * n > 1000:
             pct = 1000.0 / n
+        if int(n * pct) < k:
+            raise ValueError(
+                f"Sample of {int(n * pct)} values is smaller than "
+                f"specified classes ({k}). Increase pct or reduce k."
+            )
         ids = np.random.randint(0, n, int(n * pct))
         y = np.asarray(y)
         yr = y[ids]
