@@ -809,3 +809,37 @@ class TestPlots:
         )
         ax.set(xlabel=None, ylabel=None)
         return ax.get_figure()
+
+
+def test_equal_interval_across_zero():
+    y = numpy.array([-110, -95, 7, 92, 100], dtype=numpy.int8)
+    result = EqualInterval(y, k=2)
+    numpy.testing.assert_array_equal(result.bins, [-5, 100])
+    numpy.testing.assert_array_equal(result.yb, [0, 0, 1, 1, 1])
+
+
+def test_equal_interval_update_to_float():
+    query = numpy.array([10], dtype=numpy.int8)
+    for inplace in (True, False):
+        fit = EqualInterval(numpy.array([0, 5, 10], dtype=numpy.int8), k=2)
+        out = fit.update(numpy.array([100.0]), inplace=inplace)
+        if inplace:
+            out = fit
+        numpy.testing.assert_array_equal(out.find_bin(query), [0])
+
+
+def test_equal_interval_preserves_integer_boundary():
+    for dtype in (numpy.int8, numpy.int64):
+        info = numpy.iinfo(dtype)
+        y = numpy.array([info.min, -3, -2, info.max - 5], dtype=dtype)
+        result = EqualInterval(y, k=6)
+        numpy.testing.assert_array_equal(result.yb, [0, 2, 3, 5])
+        numpy.testing.assert_array_equal(result.find_bin(y), result.yb)
+
+
+def test_map_width_mixed_queries():
+    upper = 2**63 - 1
+    y = numpy.array([upper-80, upper-30, upper], dtype=numpy.int64)
+    fit = EqualInterval(y, k=2)
+    query = numpy.array([upper-40, upper-39, upper+1], dtype=numpy.uint64)
+    numpy.testing.assert_array_equal(fit.find_bin(query), [0, 1, 1])

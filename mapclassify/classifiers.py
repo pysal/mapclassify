@@ -1427,6 +1427,15 @@ class EqualInterval(MapClassifier):
         k = self.k
         max_y = max(y)
         min_y = min(y)
+        if y.dtype.kind in "iu":
+            # Keep each rational cut exact until its one final conversion.
+            lo, hi, k = int(min_y), int(max_y), int(k)
+            numerators = [lo * k + i * (hi - lo) for i in range(1, k + 1)]
+            self.bins = np.array([v / k for v in numerators])
+            # Integer observations satisfy x <= c exactly when x <= floor(c).
+            self._integer_cuts = np.array([v // k for v in numerators], dtype=y.dtype)
+            return
+        self._integer_cuts = None
         rg = max_y - min_y
         width = rg * 1.0 / k
         cuts = np.arange(min_y + width, max_y + width, width)
@@ -1435,6 +1444,25 @@ class EqualInterval(MapClassifier):
         cuts[-1] = max_y
         bins = cuts.copy()
         self.bins = bins
+
+    def _classify(self):
+        if self.y.dtype.kind not in "iu":
+            return super()._classify()
+        self._set_bins()
+        self.yb, self.counts = bin1d(self.y, self._integer_cuts)
+
+    def find_bin(self, x):
+        values = np.asarray(x)
+        cuts = getattr(self, "_integer_cuts", None)
+        if cuts is not None and values.dtype.kind in "iu":
+            if np.result_type(cuts.dtype, values.dtype).kind == "f":
+                # No common integer dtype. Comparing as float64 merges
+                # adjacent integers above 2**53.
+                cuts = cuts.astype(object)
+                values = values.astype(object)
+            indices = np.searchsorted(cuts, values.ravel(), side="left")
+            return np.minimum(indices, self.k - 1)
+        return super().find_bin(x)
 
 
 class Percentiles(MapClassifier):
