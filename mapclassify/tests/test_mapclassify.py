@@ -839,7 +839,7 @@ def test_equal_interval_preserves_integer_boundary():
 
 def test_map_width_mixed_queries():
     upper = 2**63 - 1
-    y = numpy.array([upper-80, upper-30, upper], dtype=numpy.int64)
+    y = numpy.array([upper - 80, upper - 30, upper], dtype=numpy.int64)
     fit = EqualInterval(y, k=2)
-    query = numpy.array([upper-40, upper-39, upper+1], dtype=numpy.uint64)
+    query = numpy.array([upper - 40, upper - 39, upper + 1], dtype=numpy.uint64)
     numpy.testing.assert_array_equal(fit.find_bin(query), [0, 1, 1])
