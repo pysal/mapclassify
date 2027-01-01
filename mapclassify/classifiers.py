@@ -1895,6 +1895,9 @@ class MaximumBreaks(MapClassifier):
         xs = self.y.copy()
         k = self.k
         xs.sort()
+        if xs.dtype.kind in "iu" and xs.dtype.itemsize < 8:
+            # Both sorted gaps and the sum of two endpoints must fit.
+            xs = xs.astype(np.int64)
         diffs = xs[1:] - xs[:-1]
         idxs = np.argsort(diffs)
         k1 = k - 1

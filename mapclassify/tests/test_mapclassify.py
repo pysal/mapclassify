@@ -548,6 +548,13 @@ class TestMaximumBreaks:
             MaximumBreaks(numpy.array([1, 1, 1, 1]))
 
 
+def test_maximum_breaks_keeps_two_classes():
+    y = numpy.array([111, 114, 221, 222], dtype=numpy.uint8)
+    result = MaximumBreaks(y, k=2)
+    numpy.testing.assert_array_equal(result.bins, [167.5, 222])
+    numpy.testing.assert_array_equal(result.yb, [0, 0, 1, 1])
+
+
 class TestFisherJenks:
     def setup_method(self):
         self.V = load_example()
